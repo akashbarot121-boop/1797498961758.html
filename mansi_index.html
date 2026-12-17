@@ -1,0 +1,1513 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mansi Patel Makeup Studio & Salon — Studio Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF7F2',
+                        cream: '#F3EDE3',
+                        charcoal: '#2C2420',
+                        espresso: '#4A3F39',
+                        gold: '#C59D5F',
+                        goldDark: '#A88246',
+                        goldLight: '#F4ECDD',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #2C2420;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #FAF7F2; }
+        ::-webkit-scrollbar-thumb { background: #D8CBB8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #C59D5F; }
+
+        .luxury-shadow {
+            box-shadow: 0 4px 20px -2px rgba(44, 36, 32, 0.06), 0 2px 6px -1px rgba(44, 36, 32, 0.04);
+        }
+        .luxury-card {
+            background: #FFFFFF;
+            border: 1px solid #EFE8DC;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px -2px rgba(44, 36, 32, 0.05);
+        }
+        .nav-active {
+            background-color: #2C2420;
+            color: #FAF7F2;
+            box-shadow: 0 4px 12px rgba(44, 36, 32, 0.18);
+        }
+        .nav-active i {
+            color: #C59D5F;
+        }
+        /* Print styles for receipt */
+        @media print {
+            body * { visibility: hidden; }
+            #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
+            #receiptPrintArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #fff !important;
+                padding: 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+        /* Subtle fade animation */
+        .fade-in {
+            animation: fadeIn 0.22s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 bg-white border-r border-[#EAE1D3] min-h-screen sticky top-0 h-screen justify-between p-6 no-print">
+        <div>
+            <!-- Brand Header -->
+            <div class="text-center pb-6 border-b border-[#EFE8DC]">
+                <div class="w-14 h-14 mx-auto rounded-full bg-goldLight border border-gold/40 flex items-center justify-center mb-3 shadow-sm">
+                    <span class="font-serif text-2xl font-bold text-gold">M</span>
+                </div>
+                <h1 class="font-serif text-xl font-bold tracking-wide text-charcoal leading-tight">MANSI PATEL</h1>
+                <p class="text-[11px] uppercase tracking-[0.18em] text-goldDark font-semibold mt-1">Makeup Studio & Salon</p>
+                <p class="text-xs text-espresso/70 mt-1.5"><i class="fa-solid fa-location-dot text-gold mr-1"></i>Mehsana, Gujarat</p>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="mt-6 space-y-1.5" id="desktopNav">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-espresso hover:bg-cream transition-all">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-goldDark"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('billing')" data-tab="billing" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-espresso hover:bg-cream transition-all">
+                    <i class="fa-solid fa-receipt w-5 text-center text-goldDark"></i>
+                    <span>Billing / POS</span>
+                </button>
+                <button onclick="switchTab('appointments')" data-tab="appointments" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-espresso hover:bg-cream transition-all">
+                    <i class="fa-solid fa-calendar-check w-5 text-center text-goldDark"></i>
+                    <span>Appointments</span>
+                </button>
+                <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-espresso hover:bg-cream transition-all">
+                    <i class="fa-solid fa-users w-5 text-center text-goldDark"></i>
+                    <span>Clients</span>
+                </button>
+                <button onclick="switchTab('services')" data-tab="services" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-espresso hover:bg-cream transition-all">
+                    <i class="fa-solid fa-spa w-5 text-center text-goldDark"></i>
+                    <span>Service Menu</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Studio Contact & Backup Footer -->
+        <div class="pt-5 border-t border-[#EFE8DC] space-y-3">
+            <div class="bg-ivory rounded-xl p-3 text-xs text-espresso/80 space-y-1 border border-[#EFE8DC]">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-phone text-gold w-4"></i>
+                    <span>8128005921</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-brands fa-instagram text-gold w-4"></i>
+                    <span>@mansipatelmakeup</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="exportData()" class="flex-1 text-xs font-medium py-2 px-3 rounded-lg bg-cream hover:bg-goldLight text-charcoal transition-colors flex items-center justify-center gap-1.5" title="Export JSON Backup">
+                    <i class="fa-solid fa-download text-goldDark"></i> Export
+                </button>
+                <button onclick="confirmResetData()" class="flex-1 text-xs font-medium py-2 px-3 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 transition-colors flex items-center justify-center gap-1.5" title="Reset All Data">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header & Navigation -->
+    <header class="lg:hidden bg-white border-b border-[#EAE1D3] sticky top-0 z-40 no-print">
+        <div class="px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-goldLight border border-gold/40 flex items-center justify-center">
+                    <span class="font-serif text-lg font-bold text-gold">M</span>
+                </div>
+                <div>
+                    <h1 class="font-serif text-base font-bold leading-none text-charcoal">MANSI PATEL</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-goldDark font-semibold mt-0.5">Makeup Studio & Salon</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="exportData()" class="p-2 rounded-lg bg-cream text-espresso text-xs" title="Export Backup">
+                    <i class="fa-solid fa-download"></i>
+                </button>
+                <button onclick="confirmResetData()" class="p-2 rounded-lg bg-red-50 text-red-600 text-xs" title="Reset Data">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Scrollable Mobile Nav -->
+        <nav class="flex overflow-x-auto px-3 pb-2.5 gap-2 no-scrollbar" id="mobileNav">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-medium text-espresso bg-ivory flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </button>
+            <button onclick="switchTab('billing')" data-tab="billing" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-medium text-espresso bg-ivory flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt"></i> Billing
+            </button>
+            <button onclick="switchTab('appointments')" data-tab="appointments" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-medium text-espresso bg-ivory flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-check"></i> Appointments
+            </button>
+            <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-medium text-espresso bg-ivory flex items-center gap-1.5">
+                <i class="fa-solid fa-users"></i> Clients
+            </button>
+            <button onclick="switchTab('services')" data-tab="services" class="nav-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs font-medium text-espresso bg-ivory flex items-center gap-1.5">
+                <i class="fa-solid fa-spa"></i> Services
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-content fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.18em] text-goldDark font-semibold" id="dashboardDate">Loading date...</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-1">Welcome Back, Mansi</h2>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="switchTab('billing')" class="px-5 py-2.5 rounded-xl bg-charcoal text-ivory hover:bg-espresso transition-all text-sm font-medium flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-plus text-gold"></i> New Bill
+                    </button>
+                    <button onclick="openAppointmentModal()" class="px-5 py-2.5 rounded-xl bg-gold text-white hover:bg-goldDark transition-all text-sm font-medium flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="luxury-card p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium text-espresso/70 uppercase tracking-wider">Today's Revenue</span>
+                        <div class="w-9 h-9 rounded-lg bg-goldLight flex items-center justify-center text-goldDark">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+                    <p class="font-serif text-2xl sm:text-3xl font-bold text-charcoal" id="kpiRevenue">₹0</p>
+                    <p class="text-xs text-espresso/60 mt-1" id="kpiRevenueSub">0 bills today</p>
+                </div>
+                <div class="luxury-card p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium text-espresso/70 uppercase tracking-wider">Appointments</span>
+                        <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center text-amber-700">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                    </div>
+                    <p class="font-serif text-2xl sm:text-3xl font-bold text-charcoal" id="kpiAppointments">0</p>
+                    <p class="text-xs text-espresso/60 mt-1">Scheduled today</p>
+                </div>
+                <div class="luxury-card p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium text-espresso/70 uppercase tracking-wider">Total Clients</span>
+                        <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <p class="font-serif text-2xl sm:text-3xl font-bold text-charcoal" id="kpiClients">0</p>
+                    <p class="text-xs text-espresso/60 mt-1">In studio directory</p>
+                </div>
+                <div class="luxury-card p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-medium text-espresso/70 uppercase tracking-wider">Completed Bills</span>
+                        <div class="w-9 h-9 rounded-lg bg-stone-100 flex items-center justify-center text-charcoal">
+                            <i class="fa-solid fa-file-invoice"></i>
+                        </div>
+                    </div>
+                    <p class="font-serif text-2xl sm:text-3xl font-bold text-charcoal" id="kpiBills">0</p>
+                    <p class="text-xs text-espresso/60 mt-1" id="kpiTotalRevSub">₹0 total revenue</p>
+                </div>
+            </div>
+
+            <!-- Schedule & Recent Bills -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Today's Schedule -->
+                <div class="luxury-card p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-serif text-lg font-bold text-charcoal">Today's Schedule</h3>
+                        <button onclick="switchTab('appointments')" class="text-xs font-medium text-goldDark hover:underline">View All</button>
+                    </div>
+                    <div id="dashboardSchedule" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Bills -->
+                <div class="luxury-card p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-serif text-lg font-bold text-charcoal">Recent Bills</h3>
+                        <button onclick="switchTab('billing')" class="text-xs font-medium text-goldDark hover:underline">New Bill</button>
+                    </div>
+                    <div id="dashboardRecentBills" class="space-y-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: BILLING / POS ==================== -->
+        <section id="tab-billing" class="tab-content hidden fade-in space-y-6">
+            <div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">Billing & POS</h2>
+                <p class="text-sm text-espresso/70 mt-0.5">Select services, adjust variable hair charges if needed, and generate instant WhatsApp receipts.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left: Service Selector (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="luxury-card p-4 space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso/40 text-sm"></i>
+                                <input type="text" id="posSearch" oninput="renderPosServices()" placeholder="Search services (e.g., Bridal, Keratin, Wax)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                            </div>
+                            <select id="posCategoryFilter" onchange="renderPosServices()" class="px-4 py-2.5 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold min-w-[180px]">
+                                <option value="ALL">All Categories</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="posServiceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right: Cart & Checkout (5 cols) -->
+                <div class="lg:col-span-5 luxury-card p-5 space-y-5 sticky top-20">
+                    <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
+                        <h3 class="font-serif text-lg font-bold text-charcoal">Current Bill</h3>
+                        <button onclick="clearCart()" class="text-xs text-red-600 hover:underline font-medium">Clear Cart</button>
+                    </div>
+
+                    <!-- Client Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-espresso/70 mb-1">Client Name *</label>
+                            <input type="text" id="billClientName" placeholder="e.g. Priya Shah" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-espresso/70 mb-1">Phone Number *</label>
+                            <input type="tel" id="billClientPhone" placeholder="10-digit mobile" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                        </div>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div id="cartItems" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                        <div class="text-center py-8 text-espresso/50 text-sm">
+                            <i class="fa-solid fa-bag-shopping text-2xl mb-2 text-gold/50 block"></i>
+                            Tap services on the left to add them to the bill.
+                        </div>
+                    </div>
+
+                    <!-- Discount, GST & Payment -->
+                    <div class="border-t border-[#EFE8DC] pt-4 space-y-3 text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-espresso/70 mb-1">Discount</label>
+                                <div class="flex">
+                                    <input type="number" id="billDiscountVal" value="0" min="0" oninput="updateCartTotals()" class="w-full px-3 py-1.5 rounded-l-lg bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                                    <select id="billDiscountType" onchange="updateCartTotals()" class="px-2 py-1.5 rounded-r-lg bg-cream border border-l-0 border-[#EAE1D3] text-xs font-medium focus:outline-none">
+                                        <option value="amt">₹</option>
+                                        <option value="pct">%</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-espresso/70 mb-1">GST</label>
+                                <select id="billGstRate" onchange="updateCartTotals()" class="w-full px-3 py-1.5 rounded-lg bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                                    <option value="0">No GST (0%)</option>
+                                    <option value="5">GST 5%</option>
+                                    <option value="18">GST 18%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-espresso/70 mb-1.5">Payment Mode</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="paymentMode" value="UPI" checked class="peer sr-only">
+                                    <div class="text-center py-2 rounded-lg border border-[#EAE1D3] bg-ivory text-xs font-medium peer-checked:bg-charcoal peer-checked:text-ivory peer-checked:border-charcoal transition-all">UPI</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="paymentMode" value="Cash" class="peer sr-only">
+                                    <div class="text-center py-2 rounded-lg border border-[#EAE1D3] bg-ivory text-xs font-medium peer-checked:bg-charcoal peer-checked:text-ivory peer-checked:border-charcoal transition-all">Cash</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="paymentMode" value="Card" class="peer sr-only">
+                                    <div class="text-center py-2 rounded-lg border border-[#EAE1D3] bg-ivory text-xs font-medium peer-checked:bg-charcoal peer-checked:text-ivory peer-checked:border-charcoal transition-all">Card</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Totals Breakdown -->
+                        <div class="bg-ivory rounded-xl p-3.5 space-y-1.5 border border-[#EFE8DC]">
+                            <div class="flex justify-between text-xs text-espresso/70">
+                                <span>Subtotal</span>
+                                <span id="cartSubtotal">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-espresso/70">
+                                <span>Discount</span>
+                                <span id="cartDiscount" class="text-emerald-700">-₹0</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-espresso/70">
+                                <span>GST</span>
+                                <span id="cartGst">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-base font-bold text-charcoal pt-2 border-t border-[#EAE1D3]">
+                                <span class="font-serif">Total Payable</span>
+                                <span id="cartTotal" class="text-goldDark">₹0</span>
+                            </div>
+                        </div>
+
+                        <button onclick="generateBill()" class="w-full py-3.5 rounded-xl bg-charcoal text-ivory hover:bg-espresso transition-all font-medium text-sm flex items-center justify-center gap-2 shadow-md">
+                            <i class="fa-solid fa-check-circle text-gold"></i> Generate Bill & Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: APPOINTMENTS ==================== -->
+        <section id="tab-appointments" class="tab-content hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">Appointments</h2>
+                    <p class="text-sm text-espresso/70 mt-0.5">Manage bookings, send WhatsApp reminders, and convert to bills in one click.</p>
+                </div>
+                <button onclick="openAppointmentModal()" class="px-5 py-2.5 rounded-xl bg-gold text-white hover:bg-goldDark transition-all text-sm font-medium flex items-center gap-2 shadow-sm w-fit">
+                    <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="luxury-card p-4 flex flex-col sm:flex-row gap-3">
+                <input type="date" id="apptFilterDate" onchange="renderAppointments()" class="px-4 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                <select id="apptFilterStatus" onchange="renderAppointments()" class="px-4 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Booked">Booked</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                <button onclick="clearApptFilters()" class="px-4 py-2 rounded-xl bg-cream hover:bg-goldLight text-xs font-medium text-charcoal transition-colors">Clear Filters</button>
+            </div>
+
+            <!-- Appointments List -->
+            <div id="appointmentsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: CLIENTS ==================== -->
+        <section id="tab-clients" class="tab-content hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">Client Directory</h2>
+                    <p class="text-sm text-espresso/70 mt-0.5">Automatically synced from your bills & appointments.</p>
+                </div>
+                <button onclick="openAddClientModal()" class="px-5 py-2.5 rounded-xl bg-charcoal text-ivory hover:bg-espresso transition-all text-sm font-medium flex items-center gap-2 shadow-sm w-fit">
+                    <i class="fa-solid fa-user-plus text-gold"></i> Add Client
+                </button>
+            </div>
+
+            <div class="luxury-card p-4">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso/40 text-sm"></i>
+                    <input type="text" id="clientSearch" oninput="renderClients()" placeholder="Search clients by name or phone number..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+            </div>
+
+            <div class="luxury-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-ivory border-b border-[#EAE1D3] text-xs uppercase tracking-wider text-espresso/70">
+                                <th class="py-3.5 px-5 font-semibold">Client</th>
+                                <th class="py-3.5 px-5 font-semibold">Phone</th>
+                                <th class="py-3.5 px-5 font-semibold">Total Visits</th>
+                                <th class="py-3.5 px-5 font-semibold">Total Spent</th>
+                                <th class="py-3.5 px-5 font-semibold text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody" class="divide-y divide-[#EFE8DC] text-sm">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: SERVICE MENU ==================== -->
+        <section id="tab-services" class="tab-content hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">Service Menu</h2>
+                    <p class="text-sm text-espresso/70 mt-0.5 italic">*All hair service charges are subject to hair length & hair density.</p>
+                </div>
+                <button onclick="openServiceModal()" class="px-5 py-2.5 rounded-xl bg-gold text-white hover:bg-goldDark transition-all text-sm font-medium flex items-center gap-2 shadow-sm w-fit">
+                    <i class="fa-solid fa-plus"></i> Add Service
+                </button>
+            </div>
+
+            <div class="luxury-card p-4 flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso/40 text-sm"></i>
+                    <input type="text" id="serviceMenuSearch" oninput="renderServiceMenu()" placeholder="Search service menu..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+                <select id="serviceMenuCategory" onchange="renderServiceMenu()" class="px-4 py-2.5 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold min-w-[200px]">
+                    <option value="ALL">All Categories</option>
+                </select>
+            </div>
+
+            <div id="serviceMenuContainer" class="space-y-6">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Receipt Modal -->
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#EAE1D3]">
+            <div id="receiptPrintArea" class="p-6 space-y-4">
+                <div class="text-center border-b border-dashed border-[#D8CBB8] pb-4">
+                    <h2 class="font-serif text-xl font-bold text-charcoal tracking-wide">MANSI PATEL</h2>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-goldDark font-semibold">Makeup Studio & Salon</p>
+                    <p class="text-xs text-espresso/70 mt-1">Mehsana, Gujarat • +91 8128005921</p>
+                    <p class="text-xs text-espresso/70">@mansipatelmakeup</p>
+                </div>
+
+                <div class="flex justify-between text-xs text-espresso/80">
+                    <div>
+                        <p class="font-semibold text-charcoal" id="recClientName">Client Name</p>
+                        <p id="recClientPhone">Phone</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold text-charcoal" id="recBillId">#INV-001</p>
+                        <p id="recDate">Date</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-b border-[#EFE8DC] py-3 space-y-2" id="recItemsList">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div class="space-y-1 text-xs">
+                    <div class="flex justify-between text-espresso/70">
+                        <span>Subtotal</span>
+                        <span id="recSubtotal">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-espresso/70" id="recDiscountRow">
+                        <span>Discount</span>
+                        <span id="recDiscount">-₹0</span>
+                    </div>
+                    <div class="flex justify-between text-espresso/70" id="recGstRow">
+                        <span id="recGstLabel">GST</span>
+                        <span id="recGst">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-charcoal pt-2 border-t border-dashed border-[#D8CBB8]">
+                        <span class="font-serif">Total Paid</span>
+                        <span id="recTotal" class="text-goldDark">₹0</span>
+                    </div>
+                    <p class="text-center text-[11px] text-espresso/60 pt-2">Payment Mode: <span id="recPaymentMode" class="font-semibold text-charcoal">UPI</span></p>
+                </div>
+
+                <div class="text-center pt-3 border-t border-[#EFE8DC]">
+                    <p class="font-serif italic text-sm text-charcoal">Thank you for visiting us!</p>
+                    <p class="text-[10px] text-espresso/50 mt-0.5">*All hair service charges are subject to hair length & density.</p>
+                </div>
+            </div>
+
+            <div class="p-4 bg-ivory border-t border-[#EFE8DC] flex flex-wrap gap-2 no-print rounded-b-2xl">
+                <a id="recWhatsappBtn" target="_blank" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Share on WhatsApp
+                </a>
+                <button onclick="window.print()" class="py-2.5 px-4 rounded-xl bg-charcoal hover:bg-espresso text-ivory text-xs font-medium flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-print"></i> Print
+                </button>
+                <button onclick="closeModal('receiptModal')" class="py-2.5 px-4 rounded-xl bg-cream hover:bg-goldLight text-charcoal text-xs font-medium transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Book Appointment Modal -->
+    <div id="appointmentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#EAE1D3] p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
+                <h3 class="font-serif text-xl font-bold text-charcoal">Book Appointment</h3>
+                <button onclick="closeModal('appointmentModal')" class="text-espresso/50 hover:text-charcoal"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="appointmentForm" onsubmit="saveAppointment(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Client Name *</label>
+                        <input type="text" id="apptName" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Phone Number *</label>
+                        <input type="tel" id="apptPhone" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Service(s) *</label>
+                    <input type="text" id="apptServices" list="serviceSuggestions" required placeholder="e.g. Korean Glass Glow Facial Ritual" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    <datalist id="serviceSuggestions"></datalist>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Date *</label>
+                        <input type="date" id="apptDate" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Time *</label>
+                        <input type="time" id="apptTime" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Staff Name</label>
+                        <input type="text" id="apptStaff" placeholder="e.g. Mansi" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-espresso/70 mb-1">Status</label>
+                        <select id="apptStatus" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                            <option value="Booked">Booked</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('appointmentModal')" class="px-5 py-2.5 rounded-xl bg-cream text-charcoal text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold text-white hover:bg-goldDark text-sm font-medium">Save Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Add/Edit Service Modal -->
+    <div id="serviceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#EAE1D3] p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
+                <h3 class="font-serif text-xl font-bold text-charcoal" id="serviceModalTitle">Add Service</h3>
+                <button onclick="closeModal('serviceModal')" class="text-espresso/50 hover:text-charcoal"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="serviceForm" onsubmit="saveService(event)" class="space-y-4">
+                <input type="hidden" id="editServiceId">
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Category *</label>
+                    <input type="text" id="svcCategory" list="categorySuggestions" required placeholder="e.g. Facial Ritual" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                    <datalist id="categorySuggestions"></datalist>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Service Name *</label>
+                    <input type="text" id="svcName" required placeholder="e.g. Bridal Makeup" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Price (₹) *</label>
+                    <input type="number" id="svcPrice" required min="0" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('serviceModal')" class="px-5 py-2.5 rounded-xl bg-cream text-charcoal text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold text-white hover:bg-goldDark text-sm font-medium">Save Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Add Client Modal -->
+    <div id="addClientModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-[#EAE1D3] p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
+                <h3 class="font-serif text-xl font-bold text-charcoal">Add Client</h3>
+                <button onclick="closeModal('addClientModal')" class="text-espresso/50 hover:text-charcoal"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="saveManualClient(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Full Name *</label>
+                    <input type="text" id="manualClientName" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-espresso/70 mb-1">Phone Number *</label>
+                    <input type="tel" id="manualClientPhone" required class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-[#EAE1D3] text-sm focus:outline-none focus:border-gold">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('addClientModal')" class="px-5 py-2.5 rounded-xl bg-cream text-charcoal text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-charcoal text-ivory text-sm font-medium">Save Client</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Client History Modal -->
+    <div id="clientHistoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-[#EAE1D3] p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal" id="histClientName">Client History</h3>
+                    <p class="text-xs text-espresso/70" id="histClientPhone"></p>
+                </div>
+                <button onclick="closeModal('clientHistoryModal')" class="text-espresso/50 hover:text-charcoal"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="clientHistoryContent" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // Pre-loaded Service Book for MANSI PATEL MAKEUP STUDIO & SALON
+        const DEFAULT_SERVICES = [
+            // 1. Face Essential
+            { id: 's1', category: 'Face Essential', name: 'Brow Shaping', price: 50 },
+            { id: 's2', category: 'Face Essential', name: 'Upper Lip Threading', price: 20 },
+            { id: 's3', category: 'Face Essential', name: 'Chin Threading', price: 30 },
+            { id: 's4', category: 'Face Essential', name: 'Forehead Threading', price: 30 },
+            { id: 's5', category: 'Face Essential', name: 'Full Face Threading', price: 150 },
+            // 2. Hair Removal - Cream Wax
+            { id: 's6', category: 'Hair Removal - Cream Wax', name: 'Brow Shaping (Cream Wax)', price: 100 },
+            { id: 's7', category: 'Hair Removal - Cream Wax', name: 'Upper Lip (Cream Wax)', price: 50 },
+            { id: 's8', category: 'Hair Removal - Cream Wax', name: 'Chin (Cream Wax)', price: 50 },
+            { id: 's9', category: 'Hair Removal - Cream Wax', name: 'Full Face (Cream Wax)', price: 150 },
+            { id: 's10', category: 'Hair Removal - Cream Wax', name: 'Under Arms (Cream Wax)', price: 100 },
+            { id: 's11', category: 'Hair Removal - Cream Wax', name: 'Full Arms (Cream Wax)', price: 250 },
+            { id: 's12', category: 'Hair Removal - Cream Wax', name: 'Half Legs (Cream Wax)', price: 250 },
+            { id: 's13', category: 'Hair Removal - Cream Wax', name: 'Full Legs (Cream Wax)', price: 450 },
+            { id: 's14', category: 'Hair Removal - Cream Wax', name: 'Full Body (Cream Wax)', price: 2000 },
+            // 3. Hair Removal - Brazilian Wax
+            { id: 's15', category: 'Hair Removal - Brazilian Wax', name: 'Brow Shaping (Brazilian Wax)', price: 100 },
+            { id: 's16', category: 'Hair Removal - Brazilian Wax', name: 'Upper Lip (Brazilian Wax)', price: 80 },
+            { id: 's17', category: 'Hair Removal - Brazilian Wax', name: 'Chin (Brazilian Wax)', price: 100 },
+            { id: 's18', category: 'Hair Removal - Brazilian Wax', name: 'Full Face (Brazilian Wax)', price: 250 },
+            { id: 's19', category: 'Hair Removal - Brazilian Wax', name: 'Under Arms (Brazilian Wax)', price: 150 },
+            { id: 's20', category: 'Hair Removal - Brazilian Wax', name: 'Full Arms (Brazilian Wax)', price: 450 },
+            { id: 's21', category: 'Hair Removal - Brazilian Wax', name: 'Half Legs (Brazilian Wax)', price: 450 },
+            { id: 's22', category: 'Hair Removal - Brazilian Wax', name: 'Full Legs (Brazilian Wax)', price: 650 },
+            { id: 's23', category: 'Hair Removal - Brazilian Wax', name: 'Full Body (Brazilian Wax)', price: 3000 },
+            // 4. Hair Removal - Lipo Wax
+            { id: 's24', category: 'Hair Removal - Lipo Wax', name: 'Brow Shaping (Lipo Wax)', price: 100 },
+            { id: 's25', category: 'Hair Removal - Lipo Wax', name: 'Upper Lip (Lipo Wax)', price: 100 },
+            { id: 's26', category: 'Hair Removal - Lipo Wax', name: 'Chin (Lipo Wax)', price: 80 },
+            { id: 's27', category: 'Hair Removal - Lipo Wax', name: 'Full Face (Lipo Wax)', price: 200 },
+            { id: 's28', category: 'Hair Removal - Lipo Wax', name: 'Under Arms (Lipo Wax)', price: 200 },
+            { id: 's29', category: 'Hair Removal - Lipo Wax', name: 'Full Arms (Lipo Wax)', price: 500 },
+            { id: 's30', category: 'Hair Removal - Lipo Wax', name: 'Half Legs (Lipo Wax)', price: 500 },
+            { id: 's31', category: 'Hair Removal - Lipo Wax', name: 'Full Legs (Lipo Wax)', price: 700 },
+            { id: 's32', category: 'Hair Removal - Lipo Wax', name: 'Full Body (Lipo Wax)', price: 4000 },
+            // 5. Hair Cleansing Ritual
+            { id: 's33', category: 'Hair Cleansing Ritual', name: 'Shampoo + Conditioner + Blast Dry', price: 300 },
+            { id: 's34', category: 'Hair Cleansing Ritual', name: 'Shampoo + Conditioner + Blow Dry', price: 500 },
+            // 6. Hair Cuts
+            { id: 's35', category: 'Hair Cuts', name: 'Front Hair Cut (₹100-150)', price: 150 },
+            { id: 's36', category: 'Hair Cuts', name: 'Basic Hair Cut (₹300-500)', price: 400 },
+            { id: 's37', category: 'Hair Cuts', name: 'Advance Hair Cut (₹600-800)', price: 700 },
+            // 7. Hair Care Ritual
+            { id: 's38', category: 'Hair Care Ritual', name: 'Nourishing Hair Spa', price: 600 },
+            { id: 's39', category: 'Hair Care Ritual', name: 'Keratin Hair Spa', price: 1300 },
+            { id: 's40', category: 'Hair Care Ritual', name: 'Advance Hairfall Defense Scalp Spa Ritual', price: 2000 },
+            { id: 's41', category: 'Hair Care Ritual', name: 'Advance Dandruff Defense Scalp Spa Ritual', price: 2000 },
+            { id: 's42', category: 'Hair Care Ritual', name: 'Advance Hydro Collagen Hair Spa Ritual', price: 2500 },
+            // 8. Clean-Up Ritual
+            { id: 's43', category: 'Clean-Up Ritual', name: 'Earth Glow Clean-up Ritual', price: 500 },
+            { id: 's44', category: 'Clean-Up Ritual', name: 'D-tan Clean-up Ritual', price: 1000 },
+            // 9. Facial Ritual
+            { id: 's45', category: 'Facial Ritual', name: 'Earth Glow Facial Ritual', price: 1300 },
+            { id: 's46', category: 'Facial Ritual', name: 'Korean Glass Glow Facial Ritual', price: 2000 },
+            { id: 's47', category: 'Facial Ritual', name: 'Advance VC Glow Facial Ritual', price: 2500 },
+            { id: 's48', category: 'Facial Ritual', name: 'Bridal Radiant Glow Facial Ritual', price: 3500 },
+            // 10. Facial Add-On
+            { id: 's49', category: 'Facial Add-On', name: 'Earth D-Tan (Facial)', price: 300 },
+            { id: 's50', category: 'Facial Add-On', name: 'O3+ D-Tan (Facial)', price: 400 },
+            { id: 's51', category: 'Facial Add-On', name: 'Hydra Machine', price: 700 },
+            // 11. Manicure / Pedicure
+            { id: 's52', category: 'Manicure / Pedicure', name: 'Earth Ritual Manicure', price: 500 },
+            { id: 's53', category: 'Manicure / Pedicure', name: 'Earth Ritual Pedicure', price: 500 },
+            { id: 's54', category: 'Manicure / Pedicure', name: 'D-Tan Ritual Manicure', price: 800 },
+            { id: 's55', category: 'Manicure / Pedicure', name: 'D-Tan Ritual Pedicure', price: 800 },
+            { id: 's56', category: 'Manicure / Pedicure', name: 'The Lux Ritual Spa Manicure', price: 1000 },
+            { id: 's57', category: 'Manicure / Pedicure', name: 'The Lux Ritual Spa Pedicure', price: 1000 },
+            // 12. Mani/Pedi Add-On
+            { id: 's58', category: 'Mani/Pedi Add-On', name: 'Earth D-tan (Mani/Pedi)', price: 500 },
+            { id: 's59', category: 'Mani/Pedi Add-On', name: 'O3+ D-tan (Mani/Pedi)', price: 600 },
+            // 13. Body Ritual
+            { id: 's60', category: 'Body Ritual', name: 'Body Scrubbing & Polishing', price: 3000 },
+            // 14. Wellness Massage
+            { id: 's61', category: 'Wellness Massage', name: 'Head Relaxation Massage (15 Min)', price: 500 },
+            { id: 's62', category: 'Wellness Massage', name: 'Head Relaxation Massage (30 Min)', price: 700 },
+            { id: 's63', category: 'Wellness Massage', name: 'Neck & Shoulder Massage (15 Min)', price: 400 },
+            { id: 's64', category: 'Wellness Massage', name: 'Neck & Shoulder Massage (30 Min)', price: 600 },
+            { id: 's65', category: 'Wellness Massage', name: 'Back Massage (15 Min)', price: 500 },
+            { id: 's66', category: 'Wellness Massage', name: 'Back Massage (30 Min)', price: 800 },
+            { id: 's67', category: 'Wellness Massage', name: 'Hand/Foot Relaxation Massage (15 Min)', price: 500 },
+            { id: 's68', category: 'Wellness Massage', name: 'Hand/Foot Relaxation Massage (30 Min)', price: 800 },
+            { id: 's69', category: 'Wellness Massage', name: 'Body Massage (45 Min)', price: 1500 },
+            { id: 's70', category: 'Wellness Massage', name: 'Body Massage (60 Min)', price: 1700 },
+            // 15. Korean Spa Ritual
+            { id: 's71', category: 'Korean Spa Ritual', name: 'Korean Hair Spa Ritual', price: 3000 },
+            { id: 's72', category: 'Korean Spa Ritual', name: 'Korean Scalp & Hair Spa Ritual', price: 5000 }
+        ];
+
+        // State Keys
+        const STORAGE_KEYS = {
+            SERVICES: 'mp_salon_services_v1',
+            BILLS: 'mp_salon_bills_v1',
+            APPOINTMENTS: 'mp_salon_appointments_v1',
+            CLIENTS: 'mp_salon_clients_v1'
+        };
+
+        // App State
+        let services = [];
+        let bills = [];
+        let appointments = [];
+        let clients = [];
+        let cart = [];
+
+        // Helper: Today's date YYYY-MM-DD
+        function getTodayStr() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Helper: Format Currency
+        function formatINR(num) {
+            return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        // Helper: Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-700' : 'bg-charcoal';
+            toast.className = `${bg} text-ivory px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 fade-in border border-gold/30`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation text-red-200' : 'fa-circle-check text-gold'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Load Data from localStorage
+        function loadData() {
+            try {
+                const storedServices = localStorage.getItem(STORAGE_KEYS.SERVICES);
+                services = storedServices ? JSON.parse(storedServices) : [...DEFAULT_SERVICES];
+                if (!storedServices) saveData();
+
+                bills = JSON.parse(localStorage.getItem(STORAGE_KEYS.BILLS) || '[]');
+                appointments = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
+                clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
+            } catch (err) {
+                console.error('Storage error:', err);
+                services = [...DEFAULT_SERVICES];
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+            localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+            localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
+            localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients));
+        }
+
+        // Navigation Switcher
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            if (activeTab) activeTab.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('nav-active');
+                } else {
+                    btn.classList.remove('nav-active');
+                }
+            });
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'billing') { populateCategoryDropdowns(); renderPosServices(); }
+            if (tabName === 'appointments') renderAppointments();
+            if (tabName === 'clients') renderClients();
+            if (tabName === 'services') { populateCategoryDropdowns(); renderServiceMenu(); }
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // Populate Category Dropdowns & Datalists
+        function populateCategoryDropdowns() {
+            const categories = [...new Set(services.map(s => s.category))];
+            const posSelect = document.getElementById('posCategoryFilter');
+            const svcSelect = document.getElementById('serviceMenuCategory');
+            const catList = document.getElementById('categorySuggestions');
+            const svcList = document.getElementById('serviceSuggestions');
+
+            const currentPos = posSelect.value;
+            const currentSvc = svcSelect.value;
+
+            const opts = `<option value="ALL">All Categories</option>` + categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            posSelect.innerHTML = opts;
+            svcSelect.innerHTML = opts;
+            posSelect.value = categories.includes(currentPos) ? currentPos : 'ALL';
+            svcSelect.value = categories.includes(currentSvc) ? currentSvc : 'ALL';
+
+            catList.innerHTML = categories.map(c => `<option value="${c}">`).join('');
+            svcList.innerHTML = services.map(s => `<option value="${s.name}">`).join('');
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const today = getTodayStr();
+            const dateObj = new Date();
+            document.getElementById('dashboardDate').textContent = dateObj.toLocaleDateString('en-IN', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            const todaysBills = bills.filter(b => b.date === today);
+            const todaysRevenue = todaysBills.reduce((sum, b) => sum + b.total, 0);
+            const totalRevenue = bills.reduce((sum, b) => sum + b.total, 0);
+            const todaysAppts = appointments.filter(a => a.date === today && a.status !== 'Cancelled');
+
+            document.getElementById('kpiRevenue').textContent = formatINR(todaysRevenue);
+            document.getElementById('kpiRevenueSub').textContent = `${todaysBills.length} bill${todaysBills.length === 1 ? '' : 's'} today`;
+            document.getElementById('kpiAppointments').textContent = todaysAppts.length;
+            document.getElementById('kpiClients').textContent = clients.length;
+            document.getElementById('kpiBills').textContent = bills.length;
+            document.getElementById('kpiTotalRevSub').textContent = `${formatINR(totalRevenue)} total revenue`;
+
+            // Today's Schedule
+            const scheduleEl = document.getElementById('dashboardSchedule');
+            if (todaysAppts.length === 0) {
+                scheduleEl.innerHTML = `<div class="text-center py-8 text-espresso/50 text-sm">No appointments scheduled for today.</div>`;
+            } else {
+                scheduleEl.innerHTML = todaysAppts.slice(0, 5).map(a => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-ivory border border-[#EFE8DC]">
+                        <div>
+                            <p class="font-medium text-sm text-charcoal">${a.name}</p>
+                            <p class="text-xs text-espresso/70">${a.services} • <span class="text-goldDark font-medium">${a.time}</span></p>
+                        </div>
+                        <span class="text-[11px] font-medium px-2.5 py-1 rounded-full ${a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Recent Bills
+            const billsEl = document.getElementById('dashboardRecentBills');
+            if (bills.length === 0) {
+                billsEl.innerHTML = `<div class="text-center py-8 text-espresso/50 text-sm">No bills generated yet. Create your first bill!</div>`;
+            } else {
+                billsEl.innerHTML = [...bills].reverse().slice(0, 5).map(b => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-ivory border border-[#EFE8DC] hover:border-gold/40 transition-colors cursor-pointer" onclick="viewReceipt('${b.id}')">
+                        <div>
+                            <p class="font-medium text-sm text-charcoal">${b.clientName}</p>
+                            <p class="text-xs text-espresso/70">${b.id} • ${b.date} • ${b.paymentMode}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-sm text-goldDark">${formatINR(b.total)}</p>
+                            <p class="text-[10px] text-espresso/50">View Receipt</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ==================== BILLING / POS ====================
+        function renderPosServices() {
+            const q = document.getElementById('posSearch').value.toLowerCase();
+            const cat = document.getElementById('posCategoryFilter').value;
+            const grid = document.getElementById('posServiceGrid');
+
+            const filtered = services.filter(s => {
+                const matchCat = cat === 'ALL' || s.category === cat;
+                const matchQ = s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-espresso/50 text-sm">No services match your search.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => `
+                <button onclick="addToCart('${s.id}')" class="text-left p-4 rounded-xl bg-white border border-[#EFE8DC] hover:border-gold hover:shadow-md transition-all group flex flex-col justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-goldDark font-semibold">${s.category}</span>
+                        <h4 class="text-sm font-medium text-charcoal group-hover:text-goldDark transition-colors mt-0.5 leading-snug">${s.name}</h4>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-[#F3EDE3] w-full">
+                        <span class="font-serif font-bold text-base text-charcoal">${formatINR(s.price)}</span>
+                        <span class="w-7 h-7 rounded-lg bg-ivory group-hover:bg-charcoal group-hover:text-gold flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                        </span>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function addToCart(serviceId) {
+            const svc = services.find(s => s.id === serviceId);
+            if (!svc) return;
+            cart.push({
+                cartItemId: Date.now() + Math.random().toString(16).slice(2),
+                name: svc.name,
+                category: svc.category,
+                price: svc.price
+            });
+            renderCart();
+            showToast(`Added ${svc.name}`);
+        }
+
+        function updateCartItemPrice(cartItemId, newPrice) {
+            const item = cart.find(i => i.cartItemId === cartItemId);
+            if (item) {
+                item.price = Math.max(0, Number(newPrice) || 0);
+                updateCartTotals();
+            }
+        }
+
+        function removeFromCart(cartItemId) {
+            cart = cart.filter(i => i.cartItemId !== cartItemId);
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            document.getElementById('billDiscountVal').value = 0;
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-espresso/50 text-sm">
+                    <i class="fa-solid fa-bag-shopping text-2xl mb-2 text-gold/50 block"></i>
+                    Tap services on the left to add them to the bill.
+                </div>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-ivory border border-[#EFE8DC]">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-medium text-charcoal truncate">${item.name}</p>
+                            <p class="text-[10px] text-espresso/60">${item.category}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs text-espresso/60">₹</span>
+                            <input type="number" value="${item.price}" min="0" onchange="updateCartItemPrice('${item.cartItemId}', this.value)" class="w-20 px-2 py-1 rounded-lg bg-white border border-[#EAE1D3] text-xs font-semibold text-right focus:outline-none focus:border-gold" title="Edit price">
+                            <button onclick="removeFromCart('${item.cartItemId}')" class="p-1.5 text-red-400 hover:text-red-600">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            updateCartTotals();
+        }
+
+        function calculateTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + Number(item.price), 0);
+            const discVal = Math.max(0, Number(document.getElementById('billDiscountVal').value) || 0);
+            const discType = document.getElementById('billDiscountType').value;
+            const gstRate = Number(document.getElementById('billGstRate').value) || 0;
+
+            let discount = discType === 'pct' ? (subtotal * Math.min(discVal, 100)) / 100 : Math.min(discVal, subtotal);
+            const taxable = Math.max(0, subtotal - discount);
+            const gst = (taxable * gstRate) / 100;
+            const total = taxable + gst;
+
+            return { subtotal, discount, gstRate, gst, total };
+        }
+
+        function updateCartTotals() {
+            const { subtotal, discount, gst, total } = calculateTotals();
+            document.getElementById('cartSubtotal').textContent = formatINR(subtotal);
+            document.getElementById('cartDiscount').textContent = '-' + formatINR(discount);
+            document.getElementById('cartGst').textContent = formatINR(gst);
+            document.getElementById('cartTotal').textContent = formatINR(total);
+        }
+
+        function upsertClient(name, phone) {
+            const cleanPhone = phone.replace(/\D/g, '');
+            let existing = clients.find(c => c.phone === cleanPhone);
+            if (!existing) {
+                clients.push({
+                    id: 'c_' + Date.now(),
+                    name: name.trim(),
+                    phone: cleanPhone,
+                    createdAt: getTodayStr()
+                });
+            } else if (name.trim()) {
+                existing.name = name.trim();
+            }
+        }
+
+        function generateBill() {
+            const name = document.getElementById('billClientName').value.trim();
+            const phone = document.getElementById('billClientPhone').value.trim();
+            if (!name || !phone) {
+                showToast('Please enter client name and phone number.', 'error');
+                return;
+            }
+            if (cart.length === 0) {
+                showToast('Please add at least one service to the bill.', 'error');
+                return;
+            }
+
+            const { subtotal, discount, gstRate, gst, total } = calculateTotals();
+            const paymentMode = document.querySelector('input[name="paymentMode"]:checked').value;
+            const billId = 'INV-' + String(bills.length + 101).padStart(3, '0');
+
+            const bill = {
+                id: billId,
+                date: getTodayStr(),
+                time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                clientName: name,
+                clientPhone: phone.replace(/\D/g, ''),
+                items: [...cart],
+                subtotal,
+                discount,
+                gstRate,
+                gst,
+                total,
+                paymentMode
+            };
+
+            bills.push(bill);
+            upsertClient(name, phone);
+            saveData();
+
+            clearCart();
+            document.getElementById('billClientName').value = '';
+            document.getElementById('billClientPhone').value = '';
+            showToast(`Bill ${billId} generated!`);
+            viewReceipt(billId);
+        }
+
+        function viewReceipt(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+
+            document.getElementById('recClientName').textContent = bill.clientName;
+            document.getElementById('recClientPhone').textContent = '+91 ' + bill.clientPhone;
+            document.getElementById('recBillId').textContent = '#' + bill.id;
+            document.getElementById('recDate').textContent = `${bill.date} ${bill.time || ''}`;
+
+            document.getElementById('recItemsList').innerHTML = bill.items.map(i => `
+                <div class="flex justify-between text-xs">
+                    <span class="text-charcoal pr-2">${i.name}</span>
+                    <span class="font-medium text-charcoal whitespace-nowrap">${formatINR(i.price)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('recSubtotal').textContent = formatINR(bill.subtotal);
+            document.getElementById('recDiscount').textContent = '-' + formatINR(bill.discount);
+            document.getElementById('recDiscountRow').style.display = bill.discount > 0 ? 'flex' : 'none';
+            document.getElementById('recGstLabel').textContent = `GST (${bill.gstRate}%)`;
+            document.getElementById('recGst').textContent = formatINR(bill.gst);
+            document.getElementById('recGstRow').style.display = bill.gst > 0 ? 'flex' : 'none';
+            document.getElementById('recTotal').textContent = formatINR(bill.total);
+            document.getElementById('recPaymentMode').textContent = bill.paymentMode;
+
+            // WhatsApp Receipt Message
+            const itemLines = bill.items.map(i => `• ${i.name}: ${formatINR(i.price)}`).join('%0A');
+            const waText = `✨ *MANSI PATEL MAKEUP STUDIO & SALON* ✨%0AMehsana, Gujarat%0A%0AHi *${encodeURIComponent(bill.clientName)}*, thank you for visiting us! Here is your receipt:%0A%0A*Bill:* #${bill.id} (${bill.date})%0A${itemLines}%0A%0A*Total Paid:* ${formatINR(bill.total)} (${bill.paymentMode})%0A%0AInstagram: @mansipatelmakeup%0AContact: 8128005921`;
+            const waPhone = bill.clientPhone.length === 10 ? '91' + bill.clientPhone : bill.clientPhone;
+            document.getElementById('recWhatsappBtn').href = `https://wa.me/${waPhone}?text=${waText}`;
+
+            openModal('receiptModal');
+        }
+
+        // ==================== APPOINTMENTS ====================
+        function openAppointmentModal() {
+            document.getElementById('appointmentForm').reset();
+            document.getElementById('apptDate').value = getTodayStr();
+            populateCategoryDropdowns();
+            openModal('appointmentModal');
+        }
+
+        function saveAppointment(e) {
+            e.preventDefault();
+            const appt = {
+                id: 'a_' + Date.now(),
+                name: document.getElementById('apptName').value.trim(),
+                phone: document.getElementById('apptPhone').value.replace(/\D/g, ''),
+                services: document.getElementById('apptServices').value.trim(),
+                date: document.getElementById('apptDate').value,
+                time: document.getElementById('apptTime').value,
+                staff: document.getElementById('apptStaff').value.trim() || 'Mansi',
+                status: document.getElementById('apptStatus').value
+            };
+            appointments.push(appt);
+            upsertClient(appt.name, appt.phone);
+            saveData();
+            closeModal('appointmentModal');
+            renderAppointments();
+            renderDashboard();
+            showToast('Appointment booked!');
+        }
+
+        function updateApptStatus(id, status) {
+            const appt = appointments.find(a => a.id === id);
+            if (appt) {
+                appt.status = status;
+                saveData();
+                renderAppointments();
+                showToast(`Marked as ${status}`);
+            }
+        }
+
+        function deleteAppointment(id) {
+            appointments = appointments.filter(a => a.id !== id);
+            saveData();
+            renderAppointments();
+            showToast('Appointment removed');
+        }
+
+        function convertApptToBill(id) {
+            const appt = appointments.find(a => a.id === id);
+            if (!appt) return;
+            appt.status = 'Completed';
+            saveData();
+
+            switchTab('billing');
+            document.getElementById('billClientName').value = appt.name;
+            document.getElementById('billClientPhone').value = appt.phone;
+
+            // Try matching service name to add to cart automatically
+            const matched = services.find(s => s.name.toLowerCase() === appt.services.toLowerCase());
+            if (matched) addToCart(matched.id);
+            showToast('Client loaded into Billing!');
+        }
+
+        function clearApptFilters() {
+            document.getElementById('apptFilterDate').value = '';
+            document.getElementById('apptFilterStatus').value = 'ALL';
+            renderAppointments();
+        }
+
+        function renderAppointments() {
+            const filterDate = document.getElementById('apptFilterDate').value;
+            const filterStatus = document.getElementById('apptFilterStatus').value;
+            const list = document.getElementById('appointmentsList');
+
+            const filtered = [...appointments].reverse().filter(a => {
+                const matchDate = !filterDate || a.date === filterDate;
+                const matchStatus = filterStatus === 'ALL' || a.status === filterStatus;
+                return matchDate && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="col-span-full luxury-card p-10 text-center text-espresso/50 text-sm">No appointments found. Click "Book Appointment" to add one.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(a => {
+                const waPhone = a.phone.length === 10 ? '91' + a.phone : a.phone;
+                const waMsg = `Hi *${encodeURIComponent(a.name)}*! ✨%0AThis is a friendly reminder for your appointment at *MANSI PATEL MAKEUP STUDIO & SALON* (Mehsana).%0A%0A*Service:* ${encodeURIComponent(a.services)}%0A*Date:* ${a.date}%0A*Time:* ${a.time}%0A%0ASee you soon!%0AContact: 8128005921`;
+                const badgeColor = a.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' : a.status === 'Cancelled' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800';
+
+                return `
+                    <div class="luxury-card p-5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-serif font-bold text-lg text-charcoal">${a.name}</h4>
+                                <p class="text-xs text-espresso/70">+91 ${a.phone} • Staff: <span class="font-medium">${a.staff}</span></p>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${badgeColor}">${a.status}</span>
+                        </div>
+                        <div class="bg-ivory rounded-xl p-3 text-xs space-y-1 border border-[#EFE8DC]">
+                            <p class="font-medium text-charcoal"><i class="fa-solid fa-spa text-gold mr-1.5"></i>${a.services}</p>
+                            <p class="text-espresso/70"><i class="fa-regular fa-calendar text-gold mr-1.5"></i>${a.date} at <span class="font-semibold text-charcoal">${a.time}</span></p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button onclick="convertApptToBill('${a.id}')" class="flex-1 py-2 px-3 rounded-lg bg-charcoal text-ivory hover:bg-espresso text-xs font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-receipt text-gold"></i> Bill
+                            </button>
+                            <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-medium flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp"></i> Remind
+                            </a>
+                            <select onchange="updateApptStatus('${a.id}', this.value)" class="px-2 py-2 rounded-lg bg-cream text-xs font-medium text-charcoal focus:outline-none">
+                                <option value="Booked" ${a.status === 'Booked' ? 'selected' : ''}>Booked</option>
+                                <option value="Completed" ${a.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                <option value="Cancelled" ${a.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                            <button onclick="deleteAppointment('${a.id}')" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs" title="Delete">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== CLIENTS ====================
+        function openAddClientModal() {
+            document.getElementById('manualClientName').value = '';
+            document.getElementById('manualClientPhone').value = '';
+            openModal('addClientModal');
+        }
+
+        function saveManualClient(e) {
+            e.preventDefault();
+            const name = document.getElementById('manualClientName').value.trim();
+            const phone = document.getElementById('manualClientPhone').value.replace(/\D/g, '');
+            upsertClient(name, phone);
+            saveData();
+            closeModal('addClientModal');
+            renderClients();
+            showToast('Client saved!');
+        }
+
+        function renderClients() {
+            const q = document.getElementById('clientSearch').value.toLowerCase();
+            const tbody = document.getElementById('clientsTableBody');
+
+            const filtered = clients.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-10 text-espresso/50">No clients found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const clientBills = bills.filter(b => b.clientPhone === c.phone);
+                const totalSpent = clientBills.reduce((sum, b) => sum + b.total, 0);
+                return `
+                    <tr class="hover:bg-ivory/60 transition-colors">
+                        <td class="py-3.5 px-5 font-medium text-charcoal">${c.name}</td>
+                        <td class="py-3.5 px-5 text-espresso/80">+91 ${c.phone}</td>
+                        <td class="py-3.5 px-5">${clientBills.length}</td>
+                        <td class="py-3.5 px-5 font-semibold text-goldDark">${formatINR(totalSpent)}</td>
+                        <td class="py-3.5 px-5 text-right">
+                            <button onclick="viewClientHistory('${c.phone}')" class="px-3 py-1.5 rounded-lg bg-cream hover:bg-goldLight text-xs font-medium text-charcoal transition-colors">
+                                View History
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewClientHistory(phone) {
+            const client = clients.find(c => c.phone === phone);
+            if (!client) return;
+            document.getElementById('histClientName').textContent = client.name;
+            document.getElementById('histClientPhone').textContent = '+91 ' + client.phone;
+
+            const clientBills = bills.filter(b => b.clientPhone === phone).reverse();
+            const content = document.getElementById('clientHistoryContent');
+            if (clientBills.length === 0) {
+                content.innerHTML = `<p class="text-sm text-espresso/60 py-4 text-center">No billing history yet for this client.</p>`;
+            } else {
+                content.innerHTML = clientBills.map(b => `
+                    <div class="p-3.5 rounded-xl bg-ivory border border-[#EFE8DC] flex items-center justify-between">
+                        <div>
+                            <p class="font-semibold text-sm text-charcoal">#${b.id} • ${b.date}</p>
+                            <p class="text-xs text-espresso/70 mt-0.5">${b.items.map(i => i.name).join(', ')}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-sm text-goldDark">${formatINR(b.total)}</p>
+                            <button onclick="closeModal('clientHistoryModal'); viewReceipt('${b.id}')" class="text-[11px] text-charcoal underline">Receipt</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            openModal('clientHistoryModal');
+        }
+
+        // ==================== SERVICE MENU ====================
+        function renderServiceMenu() {
+            const q = document.getElementById('serviceMenuSearch').value.toLowerCase();
+            const catFilter = document.getElementById('serviceMenuCategory').value;
+            const container = document.getElementById('serviceMenuContainer');
+
+            const filtered = services.filter(s => {
+                const matchCat = catFilter === 'ALL' || s.category === catFilter;
+                const matchQ = s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            // Group by category
+            const grouped = filtered.reduce((acc, s) => {
+                if (!acc[s.category]) acc[s.category] = [];
+                acc[s.category].push(s);
+                return acc;
+            }, {});
+
+            const categories = Object.keys(grouped);
+            if (categories.length === 0) {
+                container.innerHTML = `<div class="luxury-card p-10 text-center text-espresso/50 text-sm">No services found.</div>`;
+                return;
+            }
+
+            container.innerHTML = categories.map(cat => `
+                <div class="luxury-card overflow-hidden">
+                    <div class="bg-ivory px-5 py-3.5 border-b border-[#EAE1D3] flex items-center justify-between">
+                        <h3 class="font-serif text-lg font-bold text-charcoal">${cat}</h3>
+                        <span class="text-xs font-medium text-goldDark">${grouped[cat].length} services</span>
+                    </div>
+                    <div class="divide-y divide-[#EFE8DC]">
+                        ${grouped[cat].map(s => `
+                            <div class="px-5 py-3 flex items-center justify-between gap-4 hover:bg-ivory/40 transition-colors">
+                                <span class="text-sm font-medium text-charcoal">${s.name}</span>
+                                <div class="flex items-center gap-3">
+                                    <span class="font-serif font-bold text-goldDark whitespace-nowrap">${formatINR(s.price)}</span>
+                                    <button onclick="openServiceModal('${s.id}')" class="text-xs text-espresso/60 hover:text-charcoal p-1.5" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <button onclick="deleteService('${s.id}')" class="text-xs text-red-400 hover:text-red-600 p-1.5" title="Delete">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openServiceModal(id = null) {
+            populateCategoryDropdowns();
+            document.getElementById('serviceForm').reset();
+            if (id) {
+                const s = services.find(item => item.id === id);
+                if (!s) return;
+                document.getElementById('serviceModalTitle').textContent = 'Edit Service';
+                document.getElementById('editServiceId').value = s.id;
+                document.getElementById('svcCategory').value = s.category;
+                document.getElementById('svcName').value = s.name;
+                document.getElementById('svcPrice').value = s.price;
+            } else {
+                document.getElementById('serviceModalTitle').textContent = 'Add Service';
+                document.getElementById('editServiceId').value = '';
+            }
+            openModal('serviceModal');
+        }
+
+        function saveService(e) {
+            e.preventDefault();
+            const id = document.getElementById('editServiceId').value;
+            const category = document.getElementById('svcCategory').value.trim();
+            const name = document.getElementById('svcName').value.trim();
+            const price = Math.max(0, Number(document.getElementById('svcPrice').value) || 0);
+
+            if (id) {
+                const s = services.find(item => item.id === id);
+                if (s) {
+                    s.category = category;
+                    s.name = name;
+                    s.price = price;
+                }
+                showToast('Service updated!');
+            } else {
+                services.push({ id: 's_' + Date.now(), category, name, price });
+                showToast('New service added!');
+            }
+
+            saveData();
+            closeModal('serviceModal');
+            populateCategoryDropdowns();
+            renderServiceMenu();
+        }
+
+        function deleteService(id) {
+            services = services.filter(s => s.id !== id);
+            saveData();
+            populateCategoryDropdowns();
+            renderServiceMenu();
+            showToast('Service deleted');
+        }
+
+        // ==================== BACKUP / RESET ====================
+        function exportData() {
+            const payload = {
+                studio: 'MANSI PATEL MAKEUP STUDIO & SALON',
+                exportedAt: new Date().toISOString(),
+                services, bills, appointments, clients
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MansiPatel_Salon_Backup_${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exported as JSON!');
+        }
+
+        function confirmResetData() {
+            localStorage.removeItem(STORAGE_KEYS.SERVICES);
+            localStorage.removeItem(STORAGE_KEYS.BILLS);
+            localStorage.removeItem(STORAGE_KEYS.APPOINTMENTS);
+            localStorage.removeItem(STORAGE_KEYS.CLIENTS);
+            cart = [];
+            loadData();
+            switchTab('dashboard');
+            showToast('All data reset to default Service Book.');
+        }
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            populateCategoryDropdowns();
+            switchTab('dashboard');
+        });
+    </script>
+</body>
+</html>
+```
